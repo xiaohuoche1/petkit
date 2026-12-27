@@ -32,31 +32,33 @@
 			<key>label</key>
 			<string>样式</string>
 			<key>footerText</key>
-			<string>流光：彩色渐变沿边框流动；波形：边框下方和两侧的小柱子上下跳动（模拟节奏，不是真实音频频谱）。</string>
+			<string>流光：彩色渐变沿边框流动；波形条：边框下方和两侧的小柱子上下跳动（模拟节奏，不是真实音频频谱）。两个都关就什么都不显示。</string>
 		</dict>
 		<dict>
 			<key>cell</key>
-			<string>PSSegmentCell</string>
+			<string>PSSwitchCell</string>
 			<key>label</key>
-			<string>样式</string>
+			<string>流光</string>
 			<key>key</key>
-			<string>style</string>
+			<string>glowEnabled</string>
 			<key>defaults</key>
 			<string>com.jiboteng.islandglow</string>
 			<key>default</key>
-			<integer>2</integer>
-			<key>validValues</key>
-			<array>
-				<integer>0</integer>
-				<integer>1</integer>
-				<integer>2</integer>
-			</array>
-			<key>validTitles</key>
-			<array>
-				<string>流光</string>
-				<string>波形</string>
-				<string>流光+波形</string>
-			</array>
+			<true/>
+			<key>PostNotification</key>
+			<string>com.jiboteng.islandglow/preferences.changed</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>label</key>
+			<string>波形条</string>
+			<key>key</key>
+			<string>barsEnabled</string>
+			<key>defaults</key>
+			<string>com.jiboteng.islandglow</string>
+			<key>default</key>
+			<true/>
 			<key>PostNotification</key>
 			<string>com.jiboteng.islandglow/preferences.changed</string>
 		</dict>

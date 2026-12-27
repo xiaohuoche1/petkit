@@ -60,29 +60,19 @@
 			<key>label</key>
 			<string>入场方向</string>
 			<key>footerText</key>
-			<string>宠物从哪一侧跑进来，停留后从另一侧跑走。</string>
+			<string>关着从左边跑进来，开着从右边跑进来。进去后从另一侧跑走。</string>
 		</dict>
 		<dict>
 			<key>cell</key>
-			<string>PSListItemsCell</string>
+			<string>PSSwitchCell</string>
 			<key>label</key>
-			<string>从哪边进来</string>
+			<string>从右侧进场</string>
 			<key>key</key>
-			<string>entrySide</string>
+			<string>enterFromRight</string>
 			<key>defaults</key>
 			<string>com.jiboteng.notifypet</string>
 			<key>default</key>
-			<string>left</string>
-			<key>validValues</key>
-			<array>
-				<string>left</string>
-				<string>right</string>
-			</array>
-			<key>validTitles</key>
-			<array>
-				<string>左侧</string>
-				<string>右侧</string>
-			</array>
+			<false/>
 			<key>PostNotification</key>
 			<string>com.jiboteng.notifypet/preferences.changed</string>
 		</dict>
@@ -100,7 +90,7 @@
 			<key>label</key>
 			<string>测试跑一趟</string>
 			<key>action</key>
-			<string>testRun</string>
+			<string>testRun:</string>
 		</dict>
 		<dict>
 			<key>cell</key>

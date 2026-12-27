@@ -44,8 +44,10 @@ static NSDictionary *IGMergedPreferences(void) {
 }
 
 
-// Style: 0 = 流光 glow, 1 = 波形 bars, 2 = 流光 + 波形
+// Style: 0 = 流光 glow, 1 = 波形 bars, 2 = 流光 + 波形, -1 = 全关
 static BOOL gIGEnabled = YES;
+static BOOL gIGGlowEnabled = YES;
+static BOOL gIGBarsEnabled = YES;
 static NSInteger gIGStyle = 2;
 static CGFloat gIGGlowWidth = 3.0;     // pt, 1.0–8.0
 static CGFloat gIGGlowIntensity = 1.0; // 0.2–1.5
@@ -63,12 +65,18 @@ static void IGReloadPreferences(void) {
         return;
     }
     NSNumber *enabled = prefs[@"enabled"];
-    NSNumber *style = prefs[@"style"];
+    NSNumber *glowOn = prefs[@"glowEnabled"];
+    NSNumber *barsOn = prefs[@"barsEnabled"];
     NSNumber *width = prefs[@"glowWidth"];
     NSNumber *intensity = prefs[@"glowIntensity"];
     NSNumber *speed = prefs[@"animationSpeed"];
     gIGEnabled = enabled ? enabled.boolValue : YES;
-    gIGStyle = style ? MIN(MAX(style.integerValue, 0), 2) : 2;
+    gIGGlowEnabled = glowOn ? glowOn.boolValue : YES;
+    gIGBarsEnabled = barsOn ? barsOn.boolValue : YES;
+    if (gIGGlowEnabled && gIGBarsEnabled) gIGStyle = 2;
+    else if (gIGGlowEnabled) gIGStyle = 0;
+    else if (gIGBarsEnabled) gIGStyle = 1;
+    else gIGStyle = -1;
     gIGGlowWidth = width ? MIN(MAX(width.doubleValue, 1.0), 8.0) : 3.0;
     gIGGlowIntensity =
         intensity ? MIN(MAX(intensity.doubleValue, 0.2), 1.5) : 1.0;

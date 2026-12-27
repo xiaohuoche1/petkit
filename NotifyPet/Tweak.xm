@@ -117,11 +117,10 @@ static void NPReloadPreferences(void) {
     }
     NSNumber *enabled = prefs[@"enabled"];
     NSNumber *size = prefs[@"sizeMultiplier"];
-    NSString *entrySide = prefs[@"entrySide"];
+    NSNumber *fromRight = prefs[@"enterFromRight"];
     gNPEnabled = enabled ? enabled.boolValue : YES;
     gNPSizeMultiplier = size ? MIN(MAX(size.doubleValue, 0.50), 2.00) : 1.0;
-    gNPEnterFromRight = [entrySide isKindOfClass:[NSString class]] &&
-                        [entrySide isEqualToString:@"right"];
+    gNPEnterFromRight = fromRight ? fromRight.boolValue : NO;
     NPLoadCustomImageIfNeeded(YES);
 }
 
