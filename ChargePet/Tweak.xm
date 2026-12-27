@@ -257,12 +257,12 @@ static void CPDrawEar(CGContextRef ctx, CGPoint base, CGFloat length,
     CGContextTranslateCTM(ctx, 27, 66);
     CGContextRotateCTM(ctx, 0.7);
     CPFillEllipse(ctx, CGRectMake(-4, -11, 8, 22), yellowDark);
-    CGContextRestoreGState();
+    CGContextRestoreGState(ctx);
     CGContextSaveGState(ctx);
     CGContextTranslateCTM(ctx, 73, 66);
     CGContextRotateCTM(ctx, -0.7);
     CPFillEllipse(ctx, CGRectMake(-4, -11, 8, 22), yellowDark);
-    CGContextRestoreGState();
+    CGContextRestoreGState(ctx);
 
     // Red cheeks (bigger when full/happy).
     CGFloat cheek = self.happy ? 9.0 : 7.5;
