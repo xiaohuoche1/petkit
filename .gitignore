@@ -1,0 +1,4 @@
+packages/
+*.deb
+.theos/
+obj/

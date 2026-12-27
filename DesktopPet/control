@@ -1,0 +1,9 @@
+Package: com.jiboteng.desktoppet
+Name: 桌面宠物
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: 一只小宠物在主屏幕上到处乱跑，走到边会转身，偶尔坐下歇会儿；点它跳一下，拖它跟着手指走，松手跑掉。适配 iOS 15.0–17.3.1，无根 / 隐根都能装。
+Maintainer: 季伯腾
+Author: 季伯腾
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), preferenceloader, firmware (>= 15.0), firmware (<< 17.3.2)

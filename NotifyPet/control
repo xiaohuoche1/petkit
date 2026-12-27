@@ -1,0 +1,9 @@
+Package: com.jiboteng.notifypet
+Name: 通知叼信
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: 来通知的时候，小宠物叼着信封从屏幕边跑进来，停两秒再跑走，不挡通知本身的点击。适配 iOS 15.0–17.3.1，无根 / 隐根都能装。
+Maintainer: 季伯腾
+Author: 季伯腾
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), preferenceloader, firmware (>= 15.0), firmware (<< 17.3.2)

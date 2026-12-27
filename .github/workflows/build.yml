@@ -1,0 +1,111 @@
+name: Build PetKit Debs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: 检出源码
+        uses: actions/checkout@v4
+
+      - name: 安装打包依赖
+        run: brew install ldid dpkg make
+
+      - name: 安装 roothide/theos
+        run: |
+          export THEOS=$HOME/theos
+          git clone --recursive https://github.com/roothide/theos.git "$THEOS" --depth 1
+          echo "THEOS=$THEOS" >> $GITHUB_ENV
+
+      - name: 链接 Xcode 自带 iOS SDK
+        run: |
+          SDK_VER=$(xcrun --sdk iphoneos --show-sdk-version)
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          mkdir -p "$THEOS/sdks"
+          ln -sfn "$SDK_PATH" "$THEOS/sdks/iPhoneOS${SDK_VER}.sdk"
+          ln -sfn "$SDK_PATH" "$THEOS/sdks/iPhoneOS16.0.sdk"
+
+      - name: 编译四个插件（无根 + 隐根）
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          for pkg in ChargePet IslandGlow DesktopPet NotifyPet; do
+            echo "==================== $pkg ===================="
+            cd "$GITHUB_WORKSPACE/$pkg"
+            VERSION=$(grep -m1 '^Version:' control | awk '{print $2}')
+
+            build_scheme() {
+              local scheme="$1"
+              echo "----- 编译 $pkg / $scheme -----"
+              make clean package THEOS_PACKAGE_SCHEME="$scheme" FINALPACKAGE=1
+              local deb
+              deb=$(ls -1 packages/*.deb | head -1)
+              echo "== 原始产物: $deb"
+
+              local work="/tmp/fix-${pkg}-${scheme}"
+              sudo rm -rf "$work"
+              mkdir -p "$work/root/DEBIAN"
+              dpkg-deb -x "$deb" "$work/root"
+              dpkg-deb -e "$deb" "$work/root/DEBIAN"
+
+              if [ "$scheme" = "roothide" ]; then
+                sed -i '' 's/^Architecture:.*/Architecture: iphoneos-arm64e/' "$work/root/DEBIAN/control"
+              fi
+
+              local dylib
+              dylib=$(find "$work/root" -name "${pkg}.dylib" | head -1)
+              echo "== 重签 dylib: $dylib"
+              ldid -s "$dylib"
+
+              local filter
+              filter=$(find "$work/root" -path '*DynamicLibraries*' -name "${pkg}.plist" | head -1)
+              echo "== 过滤 plist 转二进制: $filter"
+              plutil -convert binary1 "$filter"
+
+              local prefbin
+              prefbin=$(find "$work/root" -path '*PreferenceBundles*' -name "${pkg}Prefs" -type f | head -1)
+              echo "== 设置包二进制: $prefbin"
+              ldid -e "$prefbin" | head -5 || echo "WARN: 读不到 entitlements"
+
+              sudo chown -R 0:0 "$work/root" || chown -R 0:0 "$work/root"
+
+              rm -f "$GITHUB_WORKSPACE/out/${pkg}-${VERSION}-test-${scheme}.deb"
+              dpkg-deb -b "$work/root" "$GITHUB_WORKSPACE/out/${pkg}-${VERSION}-test-${scheme}.deb"
+              rm -f packages/*.deb
+            }
+
+            build_scheme rootless
+            build_scheme roothide
+            cd "$GITHUB_WORKSPACE"
+          done
+          ls -l out
+
+      - name: 校验产物
+        run: |
+          set -euo pipefail
+          for f in out/*.deb; do
+            echo "===== $f"
+            dpkg-deb -f "$f" Package Name Version Architecture
+            rm -rf /tmp/check && mkdir -p /tmp/check
+            dpkg-deb -x "$f" /tmp/check
+            DYLIB=$(find /tmp/check -name '*.dylib' | head -1)
+            echo "== dylib: $DYLIB"
+            test -n "$DYLIB"
+            SIG=$(otool -l "$DYLIB" | grep -c LC_CODE_SIGNATURE || true)
+            echo "== dylib 签名段: $SIG"
+            test "$SIG" -ge 1
+            PREFBIN=$(find /tmp/check -path '*PreferenceBundles*' -name '*Prefs' -type f | head -1)
+            echo "== 设置包: $PREFBIN"
+            test -n "$PREFBIN"
+          done
+
+      - name: 上传 deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: PetKit-debs
+          path: out/*.deb
+          retention-days: 30

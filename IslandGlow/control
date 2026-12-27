@@ -1,0 +1,9 @@
+Package: com.jiboteng.islandglow
+Name: 灵动岛律动
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: 放音乐时沿灵动岛边框跑一圈流光和波形条，暂停自动熄灭；岛被撑大时边框跟着变。适配 iOS 15.0–17.3.1，无根 / 隐根都能装。
+Maintainer: 季伯腾
+Author: 季伯腾
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), preferenceloader, firmware (>= 15.0), firmware (<< 17.3.2)
