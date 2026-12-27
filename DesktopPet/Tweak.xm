@@ -709,7 +709,9 @@ static CGFloat DPRandom(CGFloat min, CGFloat max) {
             self.fallFloorY = MIN(self.petCenter.y + 90.0, CGRectGetMaxY(safe));
             self.fallFloorY = MAX(self.fallFloorY, CGRectGetMinY(safe));
             if (self.petCenter.y > self.fallFloorY) {
-                self.petCenter.y = self.fallFloorY;
+                CGPoint floorCenter = self.petCenter;
+                floorCenter.y = self.fallFloorY;
+                self.petCenter = floorCenter;
             }
             CGFloat velocityY = [recognizer velocityInView:self.window].y;
             self.fallVelocityY = MIN(MAX(velocityY, -200.0), 500.0);
@@ -771,8 +773,10 @@ static CGFloat DPRandom(CGFloat min, CGFloat max) {
             }
             if (fabs(dx) > 2.0) self.facing = dx > 0 ? 1.0 : -1.0;
             CGFloat step = MIN(speed * dt, distance);
-            self.petCenter.x += dx / distance * step;
-            self.petCenter.y += dy / distance * step;
+            CGPoint moved = self.petCenter;
+            moved.x += dx / distance * step;
+            moved.y += dy / distance * step;
+            self.petCenter = moved;
             self.distanceWalked += step;
             self.petView.legPhase = ((NSInteger)floor(self.distanceWalked / 8.0) % 2) == 0;
             yOffset = sin(self.distanceWalked / 8.0 * M_PI) * 1.4; // leg bob
@@ -805,9 +809,13 @@ static CGFloat DPRandom(CGFloat min, CGFloat max) {
             break;
         case DPStateFalling: {
             self.fallVelocityY += 1900.0 * dt; // gravity pt/s^2
-            self.petCenter.y += self.fallVelocityY * dt;
+            CGPoint falling = self.petCenter;
+            falling.y += self.fallVelocityY * dt;
+            self.petCenter = falling;
             if (self.petCenter.y >= self.fallFloorY) {
-                self.petCenter.y = self.fallFloorY;
+                CGPoint floorCenter = self.petCenter;
+                floorCenter.y = self.fallFloorY;
+                self.petCenter = floorCenter;
                 if (fabs(self.fallVelocityY) > 260.0) {
                     self.fallVelocityY = -self.fallVelocityY * 0.42;
                     squash = 0.16;
