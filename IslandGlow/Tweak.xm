@@ -141,7 +141,7 @@ typedef struct {
 
         _gradientLayer = [CAGradientLayer layer];
         if (@available(iOS 12.0, *)) {
-            _gradientLayer.type = kCAGradientLayerTypeConic;
+            _gradientLayer.type = kCAGradientLayerConic;
         }
         _gradientLayer.startPoint = CGPointMake(0.5, 0.5);
         _gradientLayer.endPoint = CGPointMake(0.5, 0.0);
